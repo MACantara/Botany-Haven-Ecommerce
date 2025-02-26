@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Shipping Policy | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="max-w-4xl mx-auto">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">Shipping Policy</h1>
+            <p class="text-gray-600">Everything you need to know about how we ship your plants</p>
+        </div>
+        
+        <!-- Policy Content -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-6 space-y-6">
+                <!-- Shipping Methods -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Shipping Methods</h2>
+                    
+                    <div class="border-b border-gray-200 pb-4 mb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">Standard Shipping</h3>
+                        <p class="text-gray-600 mb-2">Our standard shipping typically takes 3-7 business days depending on your location. All plants are carefully packaged to ensure they arrive in perfect condition.</p>
+                        <p class="text-gray-600">Cost: $7.95 for orders under $50, FREE for orders over $50</p>
+                    </div>
+                    
+                    <div class="border-b border-gray-200 pb-4 mb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">Express Shipping</h3>
+                        <p class="text-gray-600 mb-2">Need your plants sooner? Our express shipping ensures delivery within 2-3 business days.</p>
+                        <p class="text-gray-600">Cost: $14.95 flat rate</p>
+                    </div>
+                    
+                    <div class="pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">Local Delivery</h3>
+                        <p class="text-gray-600 mb-2">Available for customers within a 15-mile radius of our physical location.</p>
+                        <p class="text-gray-600">Cost: $5.95, FREE for orders over $75</p>
+                    </div>
+                </div>
+                
+                <!-- Processing Times -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Processing Times</h2>
+                    <p class="text-gray-600 mb-4">Most orders are processed and shipped within 1-2 business days. During peak seasons or promotional periods, processing may take up to 3 business days.</p>
+                    <p class="text-gray-600">You'll receive a shipping confirmation email with tracking information once your order is on its way.</p>
+                </div>
+                
+                <!-- Shipping Restrictions -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Shipping Restrictions</h2>
+                    <p class="text-gray-600 mb-4">While we ship to all 50 states, certain plants may have restrictions due to state regulations. If we cannot ship a particular plant to your location, we'll notify you and offer a substitute or refund.</p>
+                    <p class="text-gray-600 mb-4">We currently do not ship internationally.</p>
+                    <p class="text-gray-600">Hawaii and Alaska shipments may incur additional fees and longer transit times.</p>
+                </div>
+                
+                <!-- Weather Considerations -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Weather Considerations</h2>
+                    <p class="text-gray-600 mb-4">Plants are sensitive to extreme temperatures. During periods of extreme heat or cold, we may temporarily hold orders until conditions improve to ensure your plants arrive healthy.</p>
+                    <p class="text-gray-600">In such cases, we'll communicate with you about any delays and estimated delivery timeframes.</p>
+                </div>
+                
+                <!-- Delivery Issues -->
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Delivery Issues</h2>
+                    <p class="text-gray-600 mb-4">If your package appears damaged upon arrival, please take photos and contact us within 48 hours. We'll work with you to resolve the issue promptly.</p>
+                    <p class="text-gray-600">For packages marked as delivered but not received, please check with neighbors and around your property. If still not found, contact us within 48 hours so we can file a claim with the carrier.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact CTA -->
+        <div class="mt-12 text-center">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Have questions about shipping?</h2>
+            <p class="text-gray-600 mb-6">Our customer service team is here to help!</p>
+            <a href="{{ url_for('main.contact') }}" class="inline-block bg-primary text-white font-semibold py-3 px-8 rounded-lg hover:bg-primary-dark transition">Contact Us</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

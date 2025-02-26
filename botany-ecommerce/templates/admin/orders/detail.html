@@ -1,0 +1,167 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Order #{{ order.id }} | Admin | Botany Haven{% endblock %}
+{% block page_title %}Order #{{ order.id }} Details{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ url_for('admin.orders') }}" class="text-gray-600 hover:text-gray-900">
+        <i class="fas fa-arrow-left mr-2"></i>Back to Orders
+    </a>
+{% endblock %}
+
+{% block content %}
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+                <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Order Date</h3>
+                <p class="text-gray-900">{{ order.formatted_date }}</p>
+            </div>
+            
+            <div>
+                <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Customer</h3>
+                <p class="text-gray-900">{{ order.user.full_name }}</p>
+                <p class="text-gray-500 text-sm">{{ order.user.email }}</p>
+            </div>
+            
+            <div>
+                <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Total Amount</h3>
+                <p class="text-gray-900 font-medium">${{ "%.2f"|format(order.total_price) }}</p>
+            </div>
+            
+            <div>
+                <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Payment Method</h3>
+                <p class="text-gray-900">{{ order.payment_method|replace('_', ' ')|capitalize }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Order Items -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="p-4 border-b">
+                    <h2 class="font-medium text-gray-700">Order Items</h2>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for item in order.items %}
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full object-cover" 
+                                                src="{{ url_for('static', filename=item.product.image) if item.product.image else url_for('static', filename='images/placeholder.jpg') }}" 
+                                                alt="{{ item.product.name }}">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">{{ item.product.name }}</div>
+                                            <div class="text-xs text-gray-500">SKU: {{ item.product.id }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                    ${{ "%.2f"|format(item.price) }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                    {{ item.quantity }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    ${{ "%.2f"|format(item.subtotal) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-gray-50">
+                                <td colspan="3" class="px-6 py-4 text-right font-medium text-gray-900">Total</td>
+                                <td class="px-6 py-4 text-right font-medium text-gray-900">${{ "%.2f"|format(order.total_price) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Address Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Shipping Address</h3>
+                    {% if order.shipping_address %}
+                    <p class="text-gray-900 font-medium">{{ order.shipping_address.name }}</p>
+                    <p class="text-gray-600">{{ order.shipping_address.street }}</p>
+                    <p class="text-gray-600">
+                        {{ order.shipping_address.city }}
+                        {% if order.shipping_address.state %}, {{ order.shipping_address.state }}{% endif %}
+                        {{ order.shipping_address.postal_code }}
+                    </p>
+                    <p class="text-gray-600">{{ order.shipping_address.get_country_name() }}</p>
+                    {% else %}
+                    <p class="text-gray-500">Shipping address not available</p>
+                    {% endif %}
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Billing Address</h3>
+                    {% if order.billing_address %}
+                    <p class="text-gray-900 font-medium">{{ order.billing_address.name }}</p>
+                    <p class="text-gray-600">{{ order.billing_address.street }}</p>
+                    <p class="text-gray-600">
+                        {{ order.billing_address.city }}
+                        {% if order.billing_address.state %}, {{ order.billing_address.state }}{% endif %}
+                        {{ order.billing_address.postal_code }}
+                    </p>
+                    <p class="text-gray-600">{{ order.billing_address.get_country_name() }}</p>
+                    {% else %}
+                    <p class="text-gray-500">Same as shipping address</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Status Management -->
+        <div>
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="font-medium text-gray-700 mb-4">Order Status</h2>
+                
+                <form method="POST" action="{{ url_for('admin.update_order', id=order.id) }}">
+                    {{ form.csrf_token }}
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.status.id }}" class="block text-sm font-medium text-gray-700 mb-1">Order Status</label>
+                        {{ form.status(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.payment_status.id }}" class="block text-sm font-medium text-gray-700 mb-1">Payment Status</label>
+                        {{ form.payment_status(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.tracking_number.id }}" class="block text-sm font-medium text-gray-700 mb-1">Tracking Number</label>
+                        {{ form.tracking_number(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                    </div>
+                    
+                    <div class="mt-6">
+                        {{ form.submit(class="w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary") }}
+                    </div>
+                </form>
+            </div>
+            
+            {% if order.notes %}
+            <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+                <h3 class="text-sm font-medium text-gray-700 mb-3">Order Notes</h3>
+                <div class="text-gray-600 whitespace-pre-line">{{ order.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

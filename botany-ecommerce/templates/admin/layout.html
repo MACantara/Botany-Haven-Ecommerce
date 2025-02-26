@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard | Botany Haven{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4a9f5a',
+                        secondary: '#74c365',
+                        accent: '#2a6e37',
+                        light: '#f0f9f1'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="bg-gray-800 text-white w-64 flex-shrink-0 hidden md:block">
+        <div class="p-4">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-leaf text-primary text-xl"></i>
+                <span class="text-lg font-bold">Botany Haven</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-1">Admin Panel</div>
+        </div>
+        
+        <nav class="mt-6">
+            <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider">
+                Main
+            </div>
+            
+            <a href="{{ url_for('admin.dashboard') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.dashboard' %}bg-gray-700{% endif %}">
+                <i class="fas fa-tachometer-alt w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <a href="{{ url_for('admin.analytics') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.analytics' %}bg-gray-700{% endif %}">
+                <i class="fas fa-chart-bar w-6"></i>
+                <span>Analytics</span>
+            </a>
+            
+            <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                Catalog
+            </div>
+            
+            <a href="{{ url_for('admin.products') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.products' or request.endpoint == 'admin.create_product' or request.endpoint == 'admin.edit_product' %}bg-gray-700{% endif %}">
+                <i class="fas fa-leaf w-6"></i>
+                <span>Products</span>
+            </a>
+            
+            <a href="{{ url_for('admin.categories') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.categories' or request.endpoint == 'admin.create_category' or request.endpoint == 'admin.edit_category' %}bg-gray-700{% endif %}">
+                <i class="fas fa-tags w-6"></i>
+                <span>Categories</span>
+            </a>
+            
+            <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                Sales
+            </div>
+            
+            <a href="{{ url_for('admin.orders') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.orders' or request.endpoint == 'admin.order_detail' %}bg-gray-700{% endif %}">
+                <i class="fas fa-shopping-cart w-6"></i>
+                <span>Orders</span>
+            </a>
+            
+            <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                Users
+            </div>
+            
+            <a href="{{ url_for('admin.users') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.users' %}bg-gray-700{% endif %}">
+                <i class="fas fa-users w-6"></i>
+                <span>Customers</span>
+            </a>
+            
+            <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                System
+            </div>
+            
+            <a href="{{ url_for('main.index') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition">
+                <i class="fas fa-store w-6"></i>
+                <span>View Shop</span>
+            </a>
+            
+            <a href="{{ url_for('auth.logout') }}" 
+               class="px-4 py-3 flex items-center hover:bg-gray-700 transition">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b shadow-sm">
+            <div class="px-4 py-3 flex items-center justify-between">
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-button" class="md:hidden text-gray-500 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                
+                <!-- User dropdown -->
+                <div class="ml-auto relative flex items-center">
+                    <span class="mr-2 text-sm text-gray-700">{{ current_user.full_name }}</span>
+                    <div class="relative">
+                        <button id="user-dropdown-button" class="flex items-center focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center">
+                                {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+                            </div>
+                        </button>
+                        
+                        <div id="user-dropdown" class="hidden absolute right-0 w-48 bg-white rounded-lg shadow-lg py-2 mt-2 z-10">
+                            <a href="{{ url_for('main.index') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition">
+                                <i class="fas fa-store mr-2"></i>View Shop
+                            </a>
+                            <a href="{{ url_for('auth.profile') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition">
+                                <i class="fas fa-user mr-2"></i>My Profile
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile sidebar -->
+        <div id="mobile-sidebar" class="md:hidden fixed inset-0 bg-gray-800 bg-opacity-75 z-50 hidden">
+            <div class="bg-gray-800 text-white w-64 h-full overflow-y-auto">
+                <div class="p-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-leaf text-primary text-xl"></i>
+                        <span class="text-lg font-bold">Botany Haven</span>
+                    </div>
+                    <button id="close-sidebar" class="text-white focus:outline-none">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <nav class="mt-6">
+                    <!-- Same navigation items as desktop sidebar -->
+                    <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider">
+                        Main
+                    </div>
+                    
+                    <a href="{{ url_for('admin.dashboard') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.dashboard' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-tachometer-alt w-6"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.analytics') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.analytics' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-chart-bar w-6"></i>
+                        <span>Analytics</span>
+                    </a>
+                    
+                    <!-- Catalog Section -->
+                    <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                        Catalog
+                    </div>
+                    
+                    <a href="{{ url_for('admin.products') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.products' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-leaf w-6"></i>
+                        <span>Products</span>
+                    </a>
+                    
+                    <a href="{{ url_for('admin.categories') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.categories' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-tags w-6"></i>
+                        <span>Categories</span>
+                    </a>
+                    
+                    <!-- Sales Section -->
+                    <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                        Sales
+                    </div>
+                    
+                    <a href="{{ url_for('admin.orders') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.orders' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-shopping-cart w-6"></i>
+                        <span>Orders</span>
+                    </a>
+                    
+                    <!-- Users Section -->
+                    <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                        Users
+                    </div>
+                    
+                    <a href="{{ url_for('admin.users') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition {% if request.endpoint == 'admin.users' %}bg-gray-700{% endif %}">
+                        <i class="fas fa-users w-6"></i>
+                        <span>Customers</span>
+                    </a>
+                    
+                    <!-- System Section -->
+                    <div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider mt-4">
+                        System
+                    </div>
+                    
+                    <a href="{{ url_for('main.index') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition">
+                        <i class="fas fa-store w-6"></i>
+                        <span>View Shop</span>
+                    </a>
+                    
+                    <a href="{{ url_for('auth.logout') }}" 
+                       class="px-4 py-3 flex items-center hover:bg-gray-700 transition">
+                        <i class="fas fa-sign-out-alt w-6"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 px-4 py-3 rounded-md {% if category == 'success' %}bg-green-100 text-green-700{% elif category == 'danger' or category == 'error' %}bg-red-100 text-red-700{% elif category == 'warning' %}bg-yellow-100 text-yellow-700{% else %}bg-blue-100 text-blue-700{% endif %} flex items-center justify-between">
+                            <span>{{ message }}</span>
+                            <button type="button" class="text-gray-500 hover:text-gray-700" onclick="this.parentElement.style.display='none'">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Page Title & Actions -->
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div>
+                    {% block page_actions %}{% endblock %}
+                </div>
+            </div>
+            
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script>
+        // User dropdown
+        const userDropdownButton = document.getElementById('user-dropdown-button');
+        const userDropdown = document.getElementById('user-dropdown');
+        
+        userDropdownButton.addEventListener('click', function() {
+            userDropdown.classList.toggle('hidden');
+        });
+        
+        document.addEventListener('click', function(e) {
+            if (!userDropdownButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                userDropdown.classList.add('hidden');
+            }
+        });
+        
+        // Mobile menu
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const closeSidebar = document.getElementById('close-sidebar');
+        
+        mobileMenuButton.addEventListener('click', function() {
+            mobileSidebar.classList.remove('hidden');
+        });
+        
+        closeSidebar.addEventListener('click', function() {
+            mobileSidebar.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

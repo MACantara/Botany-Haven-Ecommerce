@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Botany Haven - Your Plant Paradise{% endblock %}
+
+{% block content %}
+    <!-- Hero Banner -->
+    <div class="relative">
+        <!-- Background Image -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1496661415325-ef852f9e8e7c?auto=format&fit=crop&w=2000&q=80" 
+                 alt="Plants Background"
+                 class="w-full h-full object-cover">
+            <!-- Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-r from-green-800/90 to-green-600/90"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10">
+            <div class="container mx-auto px-4 py-16 md:py-24">
+                <div class="md:w-2/3">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 text-white">Bring Nature Indoors</h1>
+                    <p class="text-xl mb-8 text-white/90">Discover our collection of beautiful plants to add life and color to your living space.</p>
+                    <a href="{{ url_for('products.index') }}" 
+                       class="bg-white text-primary px-6 py-3 rounded-lg font-medium inline-block hover:bg-gray-100 transition">
+                        Shop Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Featured Products - Updated to match product listing style -->
+    <div class="container mx-auto px-4 py-12">
+        <h2 class="text-3xl font-bold text-center mb-2">Featured Plants</h2>
+        <p class="text-gray-600 text-center mb-8">Our handpicked selection of beautiful houseplants</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {% for product in featured_products %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition group">
+                    <a href="{{ url_for('products.detail', slug=product.slug) }}">
+                        <div class="relative aspect-w-1 aspect-h-1 w-full overflow-hidden">
+                            <img src="{{ product.image }}" 
+                                 alt="{{ product.name }}" 
+                                 class="object-cover w-full h-64 group-hover:scale-105 transition duration-300">
+                            
+                            <!-- Stock Badge - Enhanced Visibility -->
+                            <div class="absolute top-2 right-2">
+                                {% if product.stock > 0 %}
+                                    <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full font-medium border border-green-200">
+                                        <i class="fas fa-check-circle mr-1"></i>In Stock
+                                    </span>
+                                {% else %}
+                                    <span class="text-xs px-2 py-1 bg-red-100 text-red-800 rounded-full font-medium border border-red-200">
+                                        <i class="fas fa-times-circle mr-1"></i>Out of Stock
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Category Badge -->
+                            <div class="absolute bottom-2 left-2">
+                                <span class="text-xs px-2 py-1 bg-primary bg-opacity-80 text-white rounded-full font-medium">
+                                    {{ product.category.name }}
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="p-4">
+                        <!-- Name and Rating -->
+                        <div class="flex justify-between items-start">
+                            <a href="{{ url_for('products.detail', slug=product.slug) }}" 
+                               class="text-lg font-semibold text-gray-800 hover:text-primary">
+                                {{ product.name }}
+                            </a>
+                            
+                            <!-- Star Rating -->
+                            {% if product.reviews %}
+                            <div class="flex items-center">
+                                <span class="text-amber-400 text-sm mr-1">
+                                    <i class="fas fa-star"></i>
+                                </span>
+                                <span class="text-xs text-gray-600">{{ "%.1f"|format(product.average_rating) }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Plant Info Highlight -->
+                        <div class="flex items-center text-xs text-gray-600 mt-1">
+                            {% if product.light_requirement %}
+                            <span class="flex items-center">
+                                <i class="fas fa-sun text-amber-400 mr-1"></i> 
+                                {{ product.formatted_light_requirement }}
+                            </span>
+                            {% endif %}
+                            
+                            {% if product.water_frequency %}
+                            <span class="mx-2">•</span>
+                            <span class="flex items-center">
+                                <i class="fas fa-tint text-blue-400 mr-1"></i>
+                                {{ product.formatted_water_frequency }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Short Description -->
+                        <p class="text-sm text-gray-500 mt-2 h-10 overflow-hidden">
+                            {{ product.short_description }}
+                        </p>
+                        
+                        <!-- Price and Add to Cart -->
+                        <div class="mt-3 flex items-center justify-between">
+                            <span class="font-bold text-primary">${{ "%.2f"|format(product.price) }}</span>
+                            
+                            <form method="POST" action="{{ url_for('cart.add_to_cart') }}" class="add-to-cart-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                
+                                <button type="submit" 
+                                        {% if product.stock <= 0 %}disabled{% endif %}
+                                        class="{% if product.stock > 0 %}bg-primary hover:bg-accent{% else %}bg-gray-300 cursor-not-allowed{% endif %} text-white px-3 py-1 rounded-full text-sm transition flex items-center">
+                                    {% if product.stock > 0 %}
+                                        <i class="fas fa-shopping-cart mr-1"></i>Add
+                                    {% else %}
+                                        <i class="fas fa-ban mr-1"></i>Out of Stock
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Low Stock Warning -->
+                        {% if product.stock > 0 and product.stock <= 5 %}
+                        <p class="text-xs text-amber-600 mt-2">
+                            <i class="fas fa-exclamation-circle mr-1"></i>Only {{ product.stock }} left
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-10">
+            <a href="{{ url_for('products.index') }}" class="border-2 border-primary text-primary px-6 py-2 rounded-lg font-medium inline-block hover:bg-primary hover:text-white transition">
+                View All Plants
+            </a>
+        </div>
+    </div>
+    
+    <!-- Categories -->
+    <div class="bg-gray-100 py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-10">Shop by Category</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <a href="{{ url_for('products.index') }}?category=indoor" class="block group">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                        <div class="h-48 bg-green-100 flex items-center justify-center group-hover:bg-green-200 transition">
+                            <i class="fas fa-home text-primary text-5xl"></i>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="text-xl font-semibold text-green-800">Indoor Plants</h3>
+                            <p class="text-gray-600 mt-2">Perfect for brightening up your living space</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('products.index') }}?category=outdoor" class="block group">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                        <div class="h-48 bg-green-100 flex items-center justify-center group-hover:bg-green-200 transition">
+                            <i class="fas fa-tree text-primary text-5xl"></i>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="text-xl font-semibold text-green-800">Outdoor Plants</h3>
+                            <p class="text-gray-600 mt-2">Create a beautiful garden space</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('products.index') }}?category=accessories" class="block group">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                        <div class="h-48 bg-green-100 flex items-center justify-center group-hover:bg-green-200 transition">
+                            <i class="fas fa-seedling text-primary text-5xl"></i>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="text-xl font-semibold text-green-800">Accessories</h3>
+                            <p class="text-gray-600 mt-2">Everything you need for plant care</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Benefits -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div class="p-4">
+                <div class="inline-block p-4 bg-green-100 rounded-full mb-4">
+                    <i class="fas fa-truck text-primary text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Free Shipping</h3>
+                <p class="text-gray-600">On all orders over $50</p>
+            </div>
+            
+            <div class="p-4">
+                <div class="inline-block p-4 bg-green-100 rounded-full mb-4">
+                    <i class="fas fa-leaf text-primary text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Expert Plant Care</h3>
+                <p class="text-gray-600">Free care guides with every purchase</p>
+            </div>
+            
+            <div class="p-4">
+                <div class="inline-block p-4 bg-green-100 rounded-full mb-4">
+                    <i class="fas fa-shield-alt text-primary text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Guarantee</h3>
+                <p class="text-gray-600">30-day plant health guarantee</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

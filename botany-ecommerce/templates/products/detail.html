@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Breadcrumb Navigation -->
+    <nav class="mb-6 text-sm">
+        <ol class="flex items-center space-x-2">
+            <li>
+                <a href="{{ url_for('main.index') }}" class="text-gray-500 hover:text-primary">Home</a>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li>
+                <a href="{{ url_for('products.index') }}" class="text-gray-500 hover:text-primary">Plants</a>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li>
+                <a href="{{ url_for('products.index', category=product.category.slug) }}" class="text-gray-500 hover:text-primary">{{ product.category.name }}</a>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li class="text-primary">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Product Detail Main Section -->
+    <div class="flex flex-col lg:flex-row gap-10">
+        <!-- Left Column: Product Image -->
+        <div class="lg:w-1/2">
+            <div class="bg-white rounded-lg overflow-hidden shadow-lg">
+                <img src="{{ product.image }}" alt="{{ product.name }}" class="w-full h-auto object-cover">
+            </div>
+        </div>
+        
+        <!-- Right Column: Product Info -->
+        <div class="lg:w-1/2">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ product.name }}</h1>
+            
+            <!-- Category & Rating -->
+            <div class="flex items-center text-sm mb-3">
+                <span class="bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-full">{{ product.category.name }}</span>
+                
+                {% if product.reviews %}
+                <div class="flex items-center ml-4">
+                    <div class="flex text-amber-400">
+                        {% for i in range(5) %}
+                            {% if i < product.average_rating|int %}
+                                <i class="fas fa-star"></i>
+                            {% elif i < (product.average_rating + 0.5)|int %}
+                                <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-gray-500 ml-1">({{ product.reviews|length }} reviews)</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Price -->
+            <div class="text-3xl font-bold text-primary mb-4">${{ "%.2f"|format(product.price) }}</div>
+            
+            <!-- Stock Status -->
+            <div class="mb-6">
+                {% if product.stock > 10 %}
+                    <span class="inline-flex items-center text-green-700">
+                        <i class="fas fa-check-circle mr-1"></i>In Stock
+                    </span>
+                {% elif product.stock > 0 %}
+                    <span class="inline-flex items-center text-amber-600">
+                        <i class="fas fa-exclamation-circle mr-1"></i>Low Stock ({{ product.stock }} remaining)
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center text-red-600">
+                        <i class="fas fa-times-circle mr-1"></i>Out of Stock
+                    </span>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            <div class="prose max-w-none mb-6">
+                <p>{{ product.description }}</p>
+            </div>
+            
+            <!-- Plant Details Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                {% if product.light_requirement %}
+                <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                    <i class="fas fa-sun text-amber-500 text-xl mr-3"></i>
+                    <div>
+                        <h3 class="text-xs uppercase text-gray-500 font-medium">Light</h3>
+                        <p class="text-gray-700">{{ product.formatted_light_requirement }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if product.water_frequency %}
+                <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                    <i class="fas fa-tint text-blue-500 text-xl mr-3"></i>
+                    <div>
+                        <h3 class="text-xs uppercase text-gray-500 font-medium">Water</h3>
+                        <p class="text-gray-700">{{ product.formatted_water_frequency }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if product.difficulty_level %}
+                <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                    <i class="fas fa-seedling text-green-600 text-xl mr-3"></i>
+                    <div>
+                        <h3 class="text-xs uppercase text-gray-500 font-medium">Care Level</h3>
+                        <p class="text-gray-700">{{ product.formatted_difficulty }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if product.maturity_height %}
+                <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                    <i class="fas fa-ruler-vertical text-gray-600 text-xl mr-3"></i>
+                    <div>
+                        <h3 class="text-xs uppercase text-gray-500 font-medium">Height</h3>
+                        <p class="text-gray-700">{{ product.maturity_height }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Add to Cart Form -->
+            <form method="POST" action="{{ url_for('cart.add_to_cart') }}" class="add-to-cart-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                
+                <div class="flex items-center mb-6">
+                    <label for="quantity" class="mr-4 font-medium">Quantity:</label>
+                    <div class="custom-number-input flex border border-gray-300 rounded-md h-10 w-32">
+                        <button type="button" data-action="decrement" class="text-gray-600 hover:text-gray-700 w-10 h-full flex items-center justify-center cursor-pointer">−</button>
+                        <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" class="quantity-input flex-1 text-center focus:outline-none">
+                        <button type="button" data-action="increment" class="text-gray-600 hover:text-gray-700 w-10 h-full flex items-center justify-center cursor-pointer">+</button>
+                    </div>
+                </div>
+                
+                <button type="submit" 
+                        {% if product.stock <= 0 %}disabled{% endif %}
+                        class="{% if product.stock > 0 %}bg-primary hover:bg-accent{% else %}bg-gray-300 cursor-not-allowed{% endif %} text-white py-3 px-6 rounded-lg w-full flex items-center justify-center shadow-md transition">
+                    {% if product.stock > 0 %}
+                        <i class="fas fa-shopping-cart mr-2"></i>Add to Cart
+                    {% else %}
+                        <i class="fas fa-times-circle mr-2"></i>Out of Stock
+                    {% endif %}
+                </button>
+            </form>
+            
+            <!-- Shipping Info -->
+            <div class="mt-6 text-sm text-gray-600">
+                <p class="flex items-center mb-2">
+                    <i class="fas fa-shipping-fast mr-2 text-gray-500"></i>
+                    Free shipping on orders over $50
+                </p>
+                <p class="flex items-center">
+                    <i class="fas fa-shield-alt mr-2 text-gray-500"></i>
+                    30-day plant health guarantee
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="mt-12 border-b border-gray-200">
+        <div class="flex items-center overflow-x-auto whitespace-nowrap">
+            <button class="tab-btn active py-3 px-5 border-b-2 border-primary font-medium text-primary" data-tab="care">Care Guide</button>
+            <button class="tab-btn py-3 px-5 border-b-2 border-transparent font-medium text-gray-500 hover:text-primary" data-tab="reviews">Reviews ({{ product.reviews|length }})</button>
+        </div>
+    </div>
+    
+    <!-- Tab Content -->
+    <div class="py-8">
+        <!-- Care Guide -->
+        <div id="care" class="tab-content active">
+            <div class="prose max-w-none">
+                <h2 class="text-2xl font-bold mb-4">Care Instructions</h2>
+                {% if product.care_instructions %}
+                    <p>{{ product.care_instructions|nl2br }}</p>
+                {% else %}
+                    <p>No specific care instructions are available for this plant.</p>
+                {% endif %}
+                
+                <div class="mt-8 grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Light Requirements</h3>
+                        <p>{{ product.formatted_light_requirement }}: 
+                        {% if product.light_requirement == 'low' %}
+                            This plant thrives in low light conditions and can be placed away from windows. It's perfect for rooms with minimal natural light.
+                        {% elif product.light_requirement == 'medium' %}
+                            This plant prefers indirect light. Place it near a window but avoid direct sun exposure which may scorch the leaves.
+                        {% elif product.light_requirement == 'bright' %}
+                            This plant requires bright, indirect light. Place it near a window where it can receive plenty of filtered light.
+                        {% elif product.light_requirement == 'direct' %}
+                            This plant loves direct sunlight. Place it by a south-facing window for optimal growth.
+                        {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Watering</h3>
+                        <p>{{ product.formatted_water_frequency }}:
+                        {% if product.water_frequency == 'low' %}
+                            This plant is drought-tolerant and requires minimal watering. Let the soil dry out completely between waterings.
+                        {% elif product.water_frequency == 'medium' %}
+                            Water this plant when the top 1-2 inches of soil feels dry to the touch. Consistent but moderate watering is key.
+                        {% elif product.water_frequency == 'high' %}
+                            This plant prefers consistently moist soil. Check regularly and water when the top of the soil begins to feel dry.
+                        {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews -->
+        <div id="reviews" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6">Customer Reviews</h2>
+            
+            {% if current_user.is_authenticated %}
+                <!-- Review Form -->
+                <div class="bg-white p-6 rounded-lg shadow-sm mb-8">
+                    <h3 class="text-lg font-semibold mb-4">Write a Review</h3>
+                    <form action="{{ url_for('products.add_review', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Your Rating</label>
+                            <div class="flex">
+                                {% for i in range(1, 6) %}
+                                <div class="mr-2">
+                                    <input type="radio" name="rating" id="rating{{ i }}" value="{{ i }}" class="hidden peer" required>
+                                    <label for="rating{{ i }}" class="rating-star cursor-pointer text-2xl peer-checked:text-amber-400 text-gray-300">★</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="comment" class="block text-sm font-medium text-gray-700 mb-2">Your Review</label>
+                            <textarea name="comment" id="comment" rows="4" class="w-full border rounded-md p-2 focus:ring-primary focus:border-primary" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="bg-primary hover:bg-accent text-white py-2 px-4 rounded-md">
+                            Submit Review
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+            
+            <!-- Reviews List -->
+            <div class="space-y-6">
+                {% for review in product.reviews|sort(attribute='created_at', reverse=true) %}
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center">
+                                <div class="text-amber-400">
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="ml-2 text-gray-700 font-medium">{{ review.user.first_name }}</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">{{ review.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        
+                        {% if current_user.is_authenticated and current_user.id == review.user_id %}
+                        <div class="flex">
+                            <form action="{{ url_for('products.delete_review', review_id=review.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-2">
+                        <p class="text-gray-700">{{ review.comment }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-8">
+                    <p class="text-gray-500">No reviews yet. Be the first to review this product!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Tab functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons and contents
+                tabBtns.forEach(b => b.classList.remove('active', 'border-primary', 'text-primary'));
+                tabBtns.forEach(b => b.classList.add('border-transparent', 'text-gray-500'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                tabContents.forEach(c => c.classList.add('hidden'));
+                
+                // Add active class to current button and content
+                this.classList.add('active', 'border-primary', 'text-primary');
+                this.classList.remove('border-transparent', 'text-gray-500');
+                
+                const tabId = this.dataset.tab;
+                document.getElementById(tabId).classList.add('active');
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+        
+        // Quantity input
+        const decrementBtns = document.querySelectorAll('[data-action="decrement"]');
+        const incrementBtns = document.querySelectorAll('[data-action="increment"]');
+        const quantityInputs = document.querySelectorAll('.quantity-input');
+        
+        decrementBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentNode.querySelector('.quantity-input');
+                const value = parseInt(input.value);
+                if (value > parseInt(input.min)) {
+                    input.value = value - 1;
+                }
+            });
+        });
+        
+        incrementBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentNode.querySelector('.quantity-input');
+                const value = parseInt(input.value);
+                const max = parseInt(input.getAttribute('max'));
+                if (value < max) {
+                    input.value = value + 1;
+                }
+            });
+        });
+        
+        // Rating stars
+        const ratingStars = document.querySelectorAll('.rating-star');
+        ratingStars.forEach(star => {
+            star.addEventListener('mouseenter', function() {
+                // Get current star's value
+                const input = this.previousElementSibling;
+                const value = parseInt(input.value);
+                
+                // Set all stars up to this one as active
+                let currentStar = this;
+                let i = value;
+                while (i > 0 && currentStar) {
+                    currentStar.classList.add('text-amber-400');
+                    currentStar.classList.remove('text-gray-300');
+                    
+                    // Move to previous star's label
+                    const previousInput = currentStar.parentNode.previousElementSibling;
+                    if (previousInput) {
+                        currentStar = previousInput.querySelector('label');
+                    } else {
+                        currentStar = null;
+                    }
+                    i--;
+                }
+                
+                // Set all stars after this one as inactive
+                currentStar = this.parentNode.nextElementSibling;
+                while (currentStar) {
+                    const starLabel = currentStar.querySelector('label');
+                    if (starLabel) {
+                        starLabel.classList.remove('text-amber-400');
+                        starLabel.classList.add('text-gray-300');
+                    }
+                    currentStar = currentStar.nextElementSibling;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% endblock %}

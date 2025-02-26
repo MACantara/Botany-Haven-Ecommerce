@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <!-- Hero Section -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-primary mb-4">About Botany Haven</h1>
+        <p class="text-gray-600 max-w-2xl mx-auto">Your trusted source for beautiful, high-quality indoor and outdoor plants since 2010.</p>
+    </div>
+    
+    <!-- Our Story -->
+    <div class="max-w-4xl mx-auto mb-16">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Our Story</h2>
+        <div class="flex flex-col md:flex-row gap-8 items-center">
+            <div class="md:w-1/2">
+                <p class="text-gray-600 mb-4">
+                    Botany Haven began with a simple passion for plants and a desire to help people bring nature into their homes and offices.
+                </p>
+                <p class="text-gray-600 mb-4">
+                    Founded by botanical enthusiasts Sarah and Michael Green, our journey started in a small greenhouse with just 50 plant varieties. Today, we've grown to offer hundreds of carefully selected plants, from rare exotic specimens to beloved classics.
+                </p>
+                <p class="text-gray-600">
+                    Our mission remains the same: to connect people with the perfect plants for their spaces and provide the knowledge needed for those plants to thrive.
+                </p>
+            </div>
+            <div class="md:w-1/2">
+                <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" alt="Our greenhouse" class="rounded-lg shadow-md w-full">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Our Values -->
+    <div class="bg-light py-12 px-4 rounded-lg mb-16">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Our Values</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                        <i class="fas fa-leaf text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Sustainability</h3>
+                    <p class="text-gray-600">We're committed to eco-friendly practices in everything we do.</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                        <i class="fas fa-heart text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Plant Love</h3>
+                    <p class="text-gray-600">We care deeply about the health and quality of every plant we sell.</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                        <i class="fas fa-users text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Community</h3>
+                    <p class="text-gray-600">We foster a community of plant enthusiasts through education and support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Our Team -->
+    <div class="max-w-4xl mx-auto mb-16">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Meet Our Team</h2>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="mb-4 rounded-full overflow-hidden w-40 h-40 mx-auto">
+                    <img src="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=300&q=80" alt="Sarah Green" class="w-full h-full object-cover">
+                </div>
+                <h3 class="text-xl font-semibold mb-1">Sarah Green</h3>
+                <p class="text-primary mb-2">Co-Founder & Plant Expert</p>
+                <p class="text-gray-600 text-sm">With a degree in Botany and 15 years of experience, Sarah ensures we offer only the healthiest plants.</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="mb-4 rounded-full overflow-hidden w-40 h-40 mx-auto">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=300&q=80" alt="Michael Green" class="w-full h-full object-cover">
+                </div>
+                <h3 class="text-xl font-semibold mb-1">Michael Green</h3>
+                <p class="text-primary mb-2">Co-Founder & Operations</p>
+                <p class="text-gray-600 text-sm">Michael handles the logistics that keep our plants arriving fresh and our customers happy.</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="mb-4 rounded-full overflow-hidden w-40 h-40 mx-auto">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=300&q=80" alt="Jamie Liu" class="w-full h-full object-cover">
+                </div>
+                <h3 class="text-xl font-semibold mb-1">Jamie Liu</h3>
+                <p class="text-primary mb-2">Customer Care Manager</p>
+                <p class="text-gray-600 text-sm">Jamie ensures our customers receive expert advice and support for all their plant needs.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact CTA -->
+    <div class="bg-primary text-white py-12 px-4 rounded-lg text-center">
+        <h2 class="text-3xl font-bold mb-4">Get in Touch</h2>
+        <p class="max-w-2xl mx-auto mb-6">Have questions about our plants or services? We'd love to hear from you!</p>
+        <a href="{{ url_for('main.contact') }}" class="inline-block bg-white text-primary font-semibold py-3 px-8 rounded-lg hover:bg-gray-100 transition">Contact Us</a>
+    </div>
+</div>
+{% endblock %}

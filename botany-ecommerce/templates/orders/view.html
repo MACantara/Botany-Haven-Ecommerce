@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Order Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Order #{{ order.id }}</h1>
+                <p class="text-gray-600">Placed on {{ order.formatted_date }}</p>
+            </div>
+            <span class="inline-block px-4 py-2 rounded-full text-sm font-medium
+                {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                {% elif order.status == 'shipped' %}bg-blue-100 text-blue-800
+                {% elif order.status == 'processing' %}bg-yellow-100 text-yellow-800
+                {% elif order.status == 'canceled' %}bg-red-100 text-red-800
+                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                {{ order.status|title }}
+            </span>
+        </div>
+
+        <!-- Order Details -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
+            <div class="p-6">
+                <!-- Order Items -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Order Items</h2>
+                    <div class="divide-y divide-gray-200">
+                        {% for item in order.items %}
+                        <div class="py-4 flex justify-between items-center">
+                            <div class="flex items-center">
+                                <img src="{{ item.product.image_url or url_for('static', filename='images/placeholder.jpg') }}" 
+                                     alt="{{ item.product.name }}" 
+                                     class="h-16 w-16 object-cover rounded">
+                                <div class="ml-4">
+                                    <h3 class="text-sm font-medium text-gray-900">{{ item.product.name }}</h3>
+                                    <p class="text-sm text-gray-500">Quantity: {{ item.quantity }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-gray-900">${{ "%.2f"|format(item.price) }} each</p>
+                                <p class="text-sm text-gray-500">${{ "%.2f"|format(item.subtotal) }} total</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="border-t border-gray-200 pt-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm text-gray-600">Subtotal</span>
+                        <span class="text-sm font-medium text-gray-900">${{ "%.2f"|format(order.total_price) }}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm text-gray-600">Shipping</span>
+                        <span class="text-sm font-medium text-gray-900">FREE</span>
+                    </div>
+                    <div class="flex justify-between border-t border-gray-200 pt-4 mt-4">
+                        <span class="text-base font-medium text-gray-900">Total</span>
+                        <span class="text-base font-medium text-gray-900">${{ "%.2f"|format(order.total_price) }}</span>
+                    </div>
+                </div>
+
+                {% if order.shipping_address %}
+                <!-- Shipping Information -->
+                <div class="border-t border-gray-200 pt-6 mt-6">
+                    <h2 class="text-lg font-medium text-gray-900 mb-4">Shipping Information</h2>
+                    <p class="text-sm text-gray-600">
+                        {{ order.shipping_address.address_line1 }}<br>
+                        {% if order.shipping_address.address_line2 %}
+                            {{ order.shipping_address.address_line2 }}<br>
+                        {% endif %}
+                        {{ order.shipping_address.city }}, {{ order.shipping_address.state }} {{ order.shipping_address.postal_code }}<br>
+                        {{ order.shipping_address.country }}
+                    </p>
+                    {% if order.tracking_number %}
+                    <div class="mt-4">
+                        <span class="text-sm font-medium text-gray-900">Tracking Number:</span>
+                        <span class="text-sm text-gray-600">{{ order.tracking_number }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-between items-center">
+            <a href="{{ url_for('orders.index') }}" class="text-primary hover:text-primary-dark">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Orders
+            </a>
+            {% if order.is_cancelable %}
+            <form action="{{ url_for('orders.cancel', order_id=order.id) }}" method="post" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" 
+                        class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                        onclick="return confirm('Are you sure you want to cancel this order?')">
+                    Cancel Order
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

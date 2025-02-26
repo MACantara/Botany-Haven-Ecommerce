@@ -1,0 +1,159 @@
+{% extends "auth/profile/layout.html" %}
+
+{% block profile_content %}
+<div id="addresses">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold">My Addresses</h2>
+        <button onclick="toggleAddressForm()"
+                class="bg-primary text-white px-4 py-2 rounded hover:bg-accent transition">
+            <i class="fas fa-plus mr-2"></i>Add New Address
+        </button>
+    </div>
+
+    <!-- Add/Edit Address Form -->
+    <div id="addressForm" class="{% if not form.errors %}hidden{% endif %} mb-8 p-4 bg-gray-50 rounded-lg border">
+        <form method="POST" action="{{ url_for('auth.add_address') }}">
+            {{ form.csrf_token }}
+            <input type="hidden" name="address_id" id="address_id">
+            
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Full Name <span class="text-red-500">*</span></label>
+                    {{ form.name(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.name.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.name.errors[0] }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Street Address <span class="text-red-500">*</span></label>
+                    {{ form.street(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.street.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.street.errors[0] }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">City <span class="text-red-500">*</span></label>
+                    {{ form.city(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.city.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.city.errors[0] }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">State/Province</label>
+                    {{ form.state(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.state.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.state.errors[0] }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Postal Code <span class="text-red-500">*</span></label>
+                    {{ form.postal_code(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.postal_code.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.postal_code.errors[0] }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Country <span class="text-red-500">*</span></label>
+                    {{ form.country(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700") }}
+                    {% if form.country.errors %}
+                        <p class="text-red-500 text-xs italic">{{ form.country.errors[0] }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="flex items-center">
+                    {{ form.is_default(class="mr-2") }}
+                    <span class="text-gray-700 text-sm font-bold">Make this my default address</span>
+                </label>
+            </div>
+            
+            <div class="flex justify-end space-x-4">
+                <button type="button" onclick="toggleAddressForm()" 
+                        class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100">
+                    Cancel
+                </button>
+                {{ form.submit(class="bg-primary hover:bg-accent text-white font-bold py-2 px-4 rounded") }}
+            </div>
+        </form>
+    </div>
+
+    <!-- Addresses List -->
+    <div class="space-y-4">
+        {% for address in addresses %}
+        <div class="bg-white p-4 rounded-lg border {% if address.is_default %}border-primary{% else %}border-gray-200{% endif %}">
+            <div class="flex justify-between items-start">
+                <div>
+                    {% if address.is_default %}
+                        <span class="inline-block px-2 py-1 text-xs bg-primary text-white rounded mb-2">Default</span>
+                    {% endif %}
+                    <p class="font-medium">{{ address.name }}</p>
+                    <p class="text-gray-600">{{ address.street }}</p>
+                    <p class="text-gray-600">{{ address.city }}{% if address.state %}, {{ address.state }}{% endif %} {{ address.postal_code }}</p>
+                    <p class="text-gray-600">{{ address.get_country_name() }}</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="editAddress({{ {
+                        'id': address.id,
+                        'name': address.name,
+                        'street': address.street,
+                        'city': address.city,
+                        'state': address.state,
+                        'postal_code': address.postal_code,
+                        'country': address.country,
+                        'is_default': address.is_default
+                    }|tojson }})"
+                            class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('auth.delete_address', address_id=address.id) }}" 
+                          class="inline" onsubmit="return confirm('Are you sure you want to delete this address?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="text-red-600 hover:text-red-800"></button>
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-8 bg-gray-50 rounded-lg">
+            <p class="text-gray-500">You haven't added any addresses yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function toggleAddressForm() {
+    const form = document.getElementById('addressForm');
+    form.classList.toggle('hidden');
+    // Reset form when closing
+    if (form.classList.contains('hidden')) {
+        form.querySelector('form').reset();
+        document.getElementById('address_id').value = '';
+    }
+}
+
+function editAddress(address) {
+    const form = document.getElementById('addressForm');
+    form.classList.remove('hidden');
+    
+    // Fill form fields
+    document.getElementById('address_id').value = address.id;
+    document.getElementById('name').value = address.name;
+    document.getElementById('street').value = address.street;
+    document.getElementById('city').value = address.city;
+    document.getElementById('state').value = address.state || '';
+    document.getElementById('postal_code').value = address.postal_code;
+    document.getElementById('country').value = address.country;
+    document.getElementById('is_default').checked = address.is_default;
+}
+</script>
+{% endblock %}

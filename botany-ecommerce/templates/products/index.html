@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if category %}{{ category.name }} Plants{% else %}All Plants{% endif %} | Botany Haven
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">
+            {% if category %}{{ category.name }} Plants{% else %}All Plants{% endif %}
+        </h1>
+        <p class="text-gray-600 mt-2">
+            {% if category %}
+                {{ category.description }}
+            {% else %}
+                Discover our collection of beautiful, hand-picked plants for your home and garden.
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Filters and Sorting -->
+    <div class="flex flex-col md:flex-row justify-between mb-6">
+        <div class="flex flex-wrap gap-2 mb-4 md:mb-0">
+            <a href="{{ url_for('products.index') }}" 
+               class="px-4 py-3 rounded-full text-sm {% if not category %}bg-primary text-white{% else %}bg-gray-100 text-gray-800 hover:bg-gray-200{% endif %} transition">
+                All Plants
+            </a>
+            {% for cat in categories %}
+            <a href="{{ url_for('products.index', category=cat.slug) }}" 
+               class="px-4 py-3 rounded-full text-sm {% if category and category.id == cat.id %}bg-primary text-white{% else %}bg-gray-100 text-gray-800 hover:bg-gray-200{% endif %} transition">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+        
+        <div class="flex items-center">
+            <label for="sort" class="text-base text-gray-600 mr-3">Sort by:</label>
+            <select id="sort" name="sort" onchange="this.form.submit()" 
+                    class="border border-gray-300 rounded-md text-base px-4 py-2 min-w-[180px] cursor-pointer focus:ring-primary focus:border-primary">
+                <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Products Grid with Stock Status -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for product in products.items %}
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition group">
+            <a href="{{ url_for('products.detail', slug=product.slug) }}">
+                <div class="relative aspect-w-1 aspect-h-1 w-full overflow-hidden">
+                    <img src="{{ product.image }}" 
+                         alt="{{ product.name }}" 
+                         class="object-cover w-full h-48 group-hover:scale-105 transition duration-300">
+                    
+                    <!-- Stock Badge - Enhanced Visibility -->
+                    <div class="absolute top-2 right-2">
+                        {% if product.stock > 0 %}
+                            <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full font-medium border border-green-200">
+                                <i class="fas fa-check-circle mr-1"></i>In Stock
+                            </span>
+                        {% else %}
+                            <span class="text-xs px-2 py-1 bg-red-100 text-red-800 rounded-full font-medium border border-red-200">
+                                <i class="fas fa-times-circle mr-1"></i>Out of Stock
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Category Badge -->
+                    <div class="absolute bottom-2 left-2">
+                        <span class="text-xs px-2 py-1 bg-primary bg-opacity-80 text-white rounded-full font-medium">
+                            {{ product.category.name }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="p-4">
+                    <!-- Name and Rating -->
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-semibold text-gray-800">{{ product.name }}</h3>
+                        
+                        <!-- Star Rating -->
+                        <div class="flex items-center">
+                            <span class="text-amber-400 text-sm mr-1">
+                                <i class="fas fa-star"></i>
+                            </span>
+                            <span class="text-xs text-gray-600">{{ "%.1f"|format(product.average_rating) }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Plant Info Highlight -->
+                    <div class="flex items-center text-xs text-gray-600 mt-1">
+                        <span class="flex items-center">
+                            <i class="fas fa-sun text-amber-400 mr-1"></i> 
+                            {{ product.formatted_light_requirement }}
+                        </span>
+                        <span class="mx-2">•</span>
+                        <span class="flex items-center">
+                            <i class="fas fa-tint text-blue-400 mr-1"></i>
+                            {{ product.formatted_water_frequency }}
+                        </span>
+                    </div>
+                    
+                    <!-- Short Description -->
+                    <p class="text-sm text-gray-500 mt-2 h-10 overflow-hidden">
+                        {{ product.short_description }}
+                    </p>
+                    
+                    <!-- Price and Add to Cart -->
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="font-bold text-primary">${{ "%.2f"|format(product.price) }}</span>
+                        
+                        <form method="POST" action="{{ url_for('cart.add_to_cart') }}" class="add-to-cart-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            
+                            <button type="submit" 
+                                    {% if product.stock <= 0 %}disabled{% endif %}
+                                    class="{% if product.stock > 0 %}bg-primary hover:bg-accent{% else %}bg-gray-300 cursor-not-allowed{% endif %} text-white px-3 py-1 rounded-full text-sm transition flex items-center">
+                                {% if product.stock > 0 %}
+                                    <i class="fas fa-shopping-cart mr-1"></i>Add to Cart
+                                {% else %}
+                                    <i class="fas fa-ban mr-1"></i>Out of Stock
+                                {% endif %}
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Stock Count Indicator for Low Stock -->
+                    {% if product.stock > 0 and product.stock <= 5 %}
+                    <p class="text-xs text-amber-600 mt-2">
+                        <i class="fas fa-exclamation-circle mr-1"></i>Only {{ product.stock }} left in stock
+                    </p>
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center py-10">
+            <p class="text-gray-500 text-lg">No products found.</p>
+            {% if search %}
+            <p class="text-gray-500 mt-2">Try a different search query or browse by category.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if products.pages > 1 %}
+    <div class="flex justify-center mt-10">
+        <div class="flex space-x-1">
+            {% if products.has_prev %}
+            <a href="{{ url_for('products.index', page=products.prev_num, **request.args) }}" 
+               class="px-4 py-2 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 rounded-md transition">
+                Previous
+            </a>
+            {% endif %}
+            
+            {% for page_num in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+            <a href="{{ url_for('products.index', page=page_num, **request.args) }}" 
+               class="px-4 py-2 border {% if page_num == products.page %}border-primary bg-primary text-white{% else %}border-gray-300 bg-white text-gray-700 hover:bg-gray-50{% endif %} rounded-md transition">
+                {{ page_num }}
+            </a>
+            {% else %}
+            <span class="px-4 py-2 border border-gray-300 bg-white text-gray-500 rounded-md">...</span>
+            {% endif %}
+            {% endfor %}
+            
+            {% if products.has_next %}
+            <a href="{{ url_for('products.index', page=products.next_num, **request.args) }}" 
+               class="px-4 py-2 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 rounded-md transition">
+                Next
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

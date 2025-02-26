@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Returns & Refunds | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="max-w-4xl mx-auto">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">Returns & Refunds</h1>
+            <p class="text-gray-600">Our policies to ensure your complete satisfaction</p>
+        </div>
+        
+        <!-- Policy Content -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-6 space-y-6">
+                <!-- Plant Guarantee -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Plant Guarantee</h2>
+                    <p class="text-gray-600 mb-4">We take pride in providing healthy, high-quality plants. All plants come with our 14-day guarantee. If your plant arrives damaged or shows signs of distress not caused by improper care within 14 days of delivery, we will replace it or provide a full refund.</p>
+                    <p class="text-gray-600">To qualify for our guarantee, please:</p>
+                    <ul class="list-disc pl-6 mt-2 mb-4 text-gray-600">
+                        <li>Take photos of the plant and any damage within 48 hours of delivery</li>
+                        <li>Contact our customer service team with your order number and photos</li>
+                        <li>Follow the care instructions provided with your plant</li>
+                    </ul>
+                    <p class="text-gray-600">Please note that our guarantee does not cover damage due to improper care, pets, pests that develop after delivery, or extreme weather conditions during or after delivery.</p>
+                </div>
+                
+                <!-- Returns Process -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Returns Process</h2>
+                    <p class="text-gray-600 mb-4">To initiate a return:</p>
+                    <ol class="list-decimal pl-6 mb-4 text-gray-600 space-y-2">
+                        <li>Contact our customer service team within 14 days of receiving your order</li>
+                        <li>Include your order number, the items you wish to return, and the reason for return</li>
+                        <li>Our team will provide a return authorization and instructions</li>
+                        <li>Package items securely in their original packaging if possible</li>
+                        <li>Ship the items back using the provided return label (if applicable)</li>
+                    </ol>
+                    <p class="text-gray-600">Once we receive and inspect your return, we'll process your refund or replacement.</p>
+                </div>
+                
+                <!-- Non-Plant Items -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Non-Plant Items</h2>
+                    <p class="text-gray-600 mb-4">Planters, tools, and accessories can be returned within 30 days if unused and in original packaging. Custom or personalized items cannot be returned unless damaged.</p>
+                    <p class="text-gray-600">Return shipping costs for non-damaged items are the responsibility of the customer unless otherwise specified.</p>
+                </div>
+                
+                <!-- Refund Processing -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Refund Processing</h2>
+                    <p class="text-gray-600 mb-4">Refunds are processed to the original payment method used for purchase:</p>
+                    <ul class="list-disc pl-6 mb-4 text-gray-600">
+                        <li>Credit/debit card refunds typically take 5-7 business days to appear on your statement</li>
+                        <li>PayPal refunds are typically processed within 2-3 business days</li>
+                        <li>Store credit refunds are applied to your account immediately</li>
+                    </ul>
+                    <p class="text-gray-600">Shipping costs are only refunded in cases where the return is due to our error or damaged products.</p>
+                </div>
+                
+                <!-- Exchanges -->
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Exchanges</h2>
+                    <p class="text-gray-600 mb-4">If you'd prefer an exchange rather than a refund, please indicate this when contacting our customer service team. We'll do our best to accommodate your request based on current inventory.</p>
+                    <p class="text-gray-600">For plant exchanges due to preference rather than damage, the customer is responsible for return shipping costs.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact CTA -->
+        <div class="mt-12 text-center">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Need assistance with a return?</h2>
+            <p class="text-gray-600 mb-6">Our customer service team is ready to help make things right.</p>
+            <a href="{{ url_for('main.contact') }}" class="inline-block bg-primary text-white font-semibold py-3 px-8 rounded-lg hover:bg-primary-dark transition">Contact Us</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

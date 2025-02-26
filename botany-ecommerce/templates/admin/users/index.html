@@ -1,0 +1,120 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Customers | Admin | Botany Haven{% endblock %}
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="p-4 border-b flex justify-between items-center">
+            <h2 class="font-medium text-gray-700">All Customers</h2>
+            <div class="flex items-center">
+                <div class="relative">
+                    <input type="text" id="user-search" placeholder="Search customers..." 
+                           class="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200" id="users-table">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Orders</th>
+                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Admin</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for user in users %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-primary text-white flex items-center justify-center">
+                                            {{ user.first_name[0] }}{{ user.last_name[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">{{ user.full_name }}</div>
+                                        <div class="text-xs text-gray-500">ID: {{ user.id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ user.email }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                {{ user.created_at.strftime('%b %d, %Y') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
+                                <a href="{{ url_for('admin.orders') }}?user={{ user.id }}" class="text-primary hover:underline">
+                                    {{ user.orders|length }} orders
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                {% if user.is_admin %}
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                        Yes
+                                    </span>
+                                {% else %}
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                        No
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <!-- Don't allow toggling your own admin status -->
+                                {% if user.id != current_user.id %}
+                                    <form id="toggle-form-{{ user.id }}" action="{{ url_for('admin.toggle_admin', id=user.id) }}" method="post" class="inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="text-primary hover:text-accent">
+                                            {% if user.is_admin %}
+                                                Remove Admin
+                                            {% else %}
+                                                Make Admin
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-gray-400">Current User</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if not users %}
+            <div class="text-center py-8">
+                <p class="text-gray-500">No customers found.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // User search functionality
+        document.getElementById('user-search').addEventListener('keyup', function() {
+            const searchText = this.value.toLowerCase();
+            const table = document.getElementById('users-table');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const nameCell = rows[i].getElementsByTagName('td')[0];
+                const emailCell = rows[i].getElementsByTagName('td')[1];
+                const name = nameCell.textContent || nameCell.innerText;
+                const email = emailCell.textContent || emailCell.innerText;
+                
+                if (name.toLowerCase().indexOf(searchText) > -1 || email.toLowerCase().indexOf(searchText) > -1) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        });
+    </script>
+{% endblock %}

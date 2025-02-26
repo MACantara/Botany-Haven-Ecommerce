@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6">My Profile</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 mb-6 {% if category == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %} rounded-lg">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="bg-white shadow-md rounded-lg overflow-hidden">
+            <div class="md:flex">
+                <!-- Profile Navigation -->
+                <div class="bg-gray-50 md:w-1/4 border-b md:border-b-0 md:border-r border-gray-200">
+                    <nav class="p-4">
+                        <ul>
+                            <li class="mb-1">
+                                <a href="{{ url_for('auth.profile') }}" 
+                                   class="block py-2 px-3 {% if active_tab == 'personal' %}bg-primary text-white{% else %}text-gray-700 hover:bg-gray-200{% endif %} rounded">
+                                    <i class="fas fa-user mr-2"></i>Personal Information
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="{{ url_for('auth.addresses') }}"
+                                   class="block py-2 px-3 {% if active_tab == 'addresses' %}bg-primary text-white{% else %}text-gray-700 hover:bg-gray-200{% endif %} rounded">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>Addresses
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('auth.change_password_page') }}"
+                                   class="block py-2 px-3 {% if active_tab == 'password' %}bg-primary text-white{% else %}text-gray-700 hover:bg-gray-200{% endif %} rounded">
+                                    <i class="fas fa-lock mr-2"></i>Change Password
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                
+                <!-- Profile Content -->
+                <div class="md:w-3/4 p-6">
+                    {% block profile_content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

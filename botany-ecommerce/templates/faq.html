@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="max-w-4xl mx-auto">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">Frequently Asked Questions</h1>
+            <p class="text-gray-600">Find answers to common questions about plants, orders, and care.</p>
+        </div>
+        
+        <!-- FAQ Accordion -->
+        <div class="space-y-6">
+            <!-- Plant Care -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="px-6 py-4 bg-gray-50 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800">Plant Care</h2>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Question 1 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">How often should I water my houseplants?</h3>
+                        <p class="text-gray-600">It depends on the plant variety, pot size, and your home's conditions. Most houseplants prefer to dry out slightly between waterings. Check the soil moisture by inserting your finger about an inch into the soil - if it feels dry, it's time to water. Always check the care guide that comes with your specific plant.</p>
+                    </div>
+                    
+                    <!-- Question 2 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">How much light do indoor plants need?</h3>
+                        <p class="text-gray-600">Light requirements vary by plant species. Some plants thrive in bright, direct sunlight, while others prefer indirect light or can adapt to low-light conditions. Check the plant descriptions on our website for specific light requirements for each variety.</p>
+                    </div>
+                    
+                    <!-- Question 3 -->
+                    <div class="pb-2">
+                        <h3 class="text-lg font-medium text-primary mb-2">When should I repot my plants?</h3>
+                        <p class="text-gray-600">Generally, houseplants should be repotted every 12-18 months, preferably in spring. Signs that your plant needs repotting include: roots growing through drainage holes, water running straight through the pot, slowed growth, or the plant becoming top-heavy.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ordering & Shipping -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="px-6 py-4 bg-gray-50 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800">Ordering & Shipping</h2>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Question 1 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">Do you ship plants to all states?</h3>
+                        <p class="text-gray-600">Yes, we ship to all 50 states. However, some areas might have restrictions on certain plant species due to local regulations. If there are any issues with your order, our team will contact you promptly.</p>
+                    </div>
+                    
+                    <!-- Question 2 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">How are plants packaged for shipping?</h3>
+                        <p class="text-gray-600">We take great care in packaging our plants to ensure they arrive safely. Each plant is secured in its pot, wrapped to retain moisture, and placed in protective packaging to prevent shifting during transit. Larger plants may be shipped in custom boxes with additional support.</p>
+                    </div>
+                    
+                    <!-- Question 3 -->
+                    <div class="pb-2">
+                        <h3 class="text-lg font-medium text-primary mb-2">What happens if my plant arrives damaged?</h3>
+                        <p class="text-gray-600">If your plant arrives damaged, please contact us within 48 hours with photos of the damage. We offer a 14-day guarantee on all our plants and will gladly replace any damaged items or provide a refund.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Returns & Guarantees -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="px-6 py-4 bg-gray-50 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800">Returns & Guarantees</h2>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Question 1 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">What is your plant guarantee policy?</h3>
+                        <p class="text-gray-600">We guarantee all plants for 14 days from delivery. If your plant shows signs of damage that aren't caused by improper care, we'll replace it or provide a refund. Some premium plants may come with an extended 30-day guarantee.</p>
+                    </div>
+                    
+                    <!-- Question 2 -->
+                    <div class="border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-medium text-primary mb-2">Can I return planters and accessories?</h3>
+                        <p class="text-gray-600">Unopened and unused planters, tools, and accessories can be returned within 30 days of purchase. Items must be in their original packaging. Custom or personalized items cannot be returned unless damaged.</p>
+                    </div>
+                    
+                    <!-- Question 3 -->
+                    <div class="pb-2">
+                        <h3 class="text-lg font-medium text-primary mb-2">How do I initiate a return?</h3>
+                        <p class="text-gray-600">To initiate a return, please contact our customer service team through the Contact page or email support@botanyhaven.com. Include your order number and reason for return. Our team will guide you through the process and provide a return shipping label if applicable.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact CTA -->
+        <div class="mt-12 text-center">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Still have questions?</h2>
+            <p class="text-gray-600 mb-6">Our plant experts are happy to help with any other questions you might have.</p>
+            <a href="{{ url_for('main.contact') }}" class="inline-block bg-primary text-white font-semibold py-3 px-8 rounded-lg hover:bg-primary-dark transition">Contact Us</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

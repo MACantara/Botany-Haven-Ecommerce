@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Botany Haven{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Checkout</h1>
+    
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Checkout Form -->
+        <div class="lg:w-2/3">
+            <form method="POST" action="{{ url_for('orders.checkout') }}">
+                {{ form.csrf_token }}
+                
+                <!-- Shipping Address Section -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <h2 class="text-xl font-bold mb-4">Shipping Address</h2>
+                    
+                    {% if addresses %}
+                    <!-- Existing Addresses -->
+                    <div class="mb-4">
+                        <div class="flex items-center mb-3">
+                            <input type="checkbox" name="use_existing_address" id="use_existing_address" 
+                                   class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
+                                   {% if form.use_existing_address.data %}checked{% endif %}>
+                            <label for="use_existing_address" class="ml-2 text-gray-700">
+                                Use an existing address
+                            </label>
+                        </div>
+                        
+                        <div id="existing_addresses" class="{% if not form.use_existing_address.data %}hidden{% endif %}">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for address in addresses %}
+                                <div class="border rounded-lg p-4 {% if form.address_id.data == address.id %}border-primary bg-green-50{% else %}border-gray-200{% endif %}">
+                                    <div class="flex items-start">
+                                        <input type="radio" name="address_id" id="address_{{ address.id }}" value="{{ address.id }}"
+                                               class="mt-1 w-4 h-4 text-primary focus:ring-primary border-gray-300"
+                                               {% if form.address_id.data == address.id %}checked{% endif %}>
+                                        <label for="address_{{ address.id }}" class="ml-2 flex-1">
+                                            <p class="font-medium text-gray-800">{{ address.name }}</p>
+                                            <p class="text-sm text-gray-600">{{ address.street }}</p>
+                                            <p class="text-sm text-gray-600">{{ address.city }}, {% if address.state %}{{ address.state }},{% endif %} {{ address.postal_code }}</p>
+                                            <p class="text-sm text-gray-600">{{ address.get_country_name() }}</p>
+                                            {% if address.is_default %}
+                                            <span class="mt-1 inline-block px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">Default</span>
+                                            {% endif %}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.address_id.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.address_id.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- New Address Form -->
+                    <div id="new_address" class="{% if addresses and form.use_existing_address.data %}hidden{% endif %}">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="mb-4">
+                                <label for="{{ form.name.id }}" class="block text-sm font-medium text-gray-700">Full Name *</label>
+                                {{ form.name(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.name.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.name.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.street.id }}" class="block text-sm font-medium text-gray-700">Street Address *</label>
+                                {{ form.street(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.street.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.street.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.city.id }}" class="block text-sm font-medium text-gray-700">City *</label>
+                                {{ form.city(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.city.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.city.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.state.id }}" class="block text-sm font-medium text-gray-700">State/Province</label>
+                                {{ form.state(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.state.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.state.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.postal_code.id }}" class="block text-sm font-medium text-gray-700">Postal Code *</label>
+                                {{ form.postal_code(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.postal_code.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.postal_code.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.country.id }}" class="block text-sm font-medium text-gray-700">Country *</label>
+                                {{ form.country(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50") }}
+                                {% if form.country.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ form.country.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <div class="flex items-center">
+                                {{ form.set_default(class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded") }}
+                                <label for="{{ form.set_default.id }}" class="ml-2 text-gray-700">
+                                    Set as default address
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method Section -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <h2 class="text-xl font-bold mb-4">Payment Method</h2>
+                    
+                    <div class="space-y-4">
+                        {% for value, label in form.payment_method.choices %}
+                        <div class="border border-gray-200 rounded-lg p-4 {% if form.payment_method.data == value %}border-primary bg-green-50{% endif %}">
+                            <div class="flex items-center">
+                                <input type="radio" name="{{ form.payment_method.name }}" id="payment_{{ value }}" value="{{ value }}"
+                                       class="w-4 h-4 text-primary focus:ring-primary border-gray-300"
+                                       {% if form.payment_method.data == value %}checked{% endif %}
+                                       required>
+                                <label for="payment_{{ value }}" class="ml-2 flex-1">
+                                    <div class="font-medium text-gray-800">{{ label }}</div>
+                                    <p class="text-sm text-gray-600">
+                                        {% if value == 'credit_card' %}
+                                            Pay with your credit or debit card.
+                                        {% elif value == 'paypal' %}
+                                            Pay with PayPal - fast and secure checkout.
+                                        {% elif value == 'bank_transfer' %}
+                                            Pay using a bank transfer. Order will ship after payment confirmation.
+                                        {% elif value == 'cash_on_delivery' %}
+                                            Pay when you receive your order.
+                                        {% endif %}
+                                    </p>
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if form.payment_method.errors %}
+                        <div class="text-red-600 text-sm">{{ form.payment_method.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Order Notes Section -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <h2 class="text-xl font-bold mb-4">Additional Information</h2>
+                    <div class="mb-4">
+                        <label for="{{ form.notes.id }}" class="block text-sm font-medium text-gray-700">Order Notes (optional)</label>
+                        {{ form.notes(class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50", rows=3, placeholder="Special notes for delivery or other information") }}
+                    </div>
+                </div>
+                
+                <div class="mt-6 hidden lg:block">
+                    <button type="submit" class="w-full py-3 bg-primary hover:bg-accent text-white font-medium rounded-lg shadow-md transition">
+                        Place Order
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="lg:w-1/3">
+            <div class="bg-white rounded-lg shadow-sm p-6 sticky top-24">
+                <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+                
+                <!-- Order Items -->
+                <div class="max-h-64 overflow-y-auto mb-4">
+                    {% for item in cart_items %}
+                    <div class="flex items-center py-2 {% if not loop.first %}border-t border-gray-200{% endif %}">
+                        <div class="w-16 h-16 flex-shrink-0 bg-gray-100 rounded overflow-hidden">
+                            <img src="{{ item.image or url_for('static', filename='images/placeholder.jpg') }}" 
+                                 alt="{{ item.name }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <h3 class="text-sm font-medium">{{ item.name }}</h3>
+                            <p class="text-sm text-gray-500">Qty: {{ item.quantity }}</p>
+                        </div>
+                        <div class="text-sm font-medium">${{ "%.2f"|format(item.subtotal) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Totals -->
+                <div class="space-y-3 border-t border-gray-200 pt-4">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span>${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Shipping</span>
+                        {% if shipping == 0 %}
+                            <span class="text-green-600">Free</span>
+                        {% else %}
+                            <span>${{ "%.2f"|format(shipping) }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between font-bold pt-2 border-t border-gray-200">
+                        <span>Total</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                </div>
+                
+                <!-- Place Order Button (Mobile) -->
+                <div class="mt-6 lg:hidden">
+                    <button type="submit" form="checkout-form" class="w-full py-3 bg-primary hover:bg-accent text-white font-medium rounded-lg shadow-md transition">
+                        Place Order
+                    </button>
+                </div>
+                
+                <!-- Order Policies -->
+                <div class="mt-6 text-xs text-gray-500 space-y-1">
+                    <p class="flex items-center">
+                        <i class="fas fa-shield-alt text-gray-400 mr-2"></i>
+                        Secure checkout
+                    </p>
+                    <p class="flex items-center">
+                        <i class="fas fa-exchange-alt text-gray-400 mr-2"></i>
+                        30-day return policy
+                    </p>
+                    <p class="flex items-center">
+                        <i class="fas fa-shipping-fast text-gray-400 mr-2"></i>
+                        Free shipping on orders over $50
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const useExistingCheckbox = document.getElementById('use_existing_address');
+        const existingAddressesDiv = document.getElementById('existing_addresses');
+        const newAddressDiv = document.getElementById('new_address');
+        
+        if (useExistingCheckbox) {
+            useExistingCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    existingAddressesDiv.classList.remove('hidden');
+                    newAddressDiv.classList.add('hidden');
+                } else {
+                    existingAddressesDiv.classList.add('hidden');
+                    newAddressDiv.classList.remove('hidden');
+                }
+            });
+        }
+        
+        // Handle payment method selection UI
+        const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Remove highlights from all payment options
+                document.querySelectorAll('.payment-option').forEach(option => {
+                    option.classList.remove('border-primary', 'bg-green-50');
+                    option.classList.add('border-gray-200');
+                });
+                
+                // Add highlight to selected option
+                if (this.checked) {
+                    this.closest('.payment-option').classList.remove('border-gray-200');
+                    this.closest('.payment-option').classList.add('border-primary', 'bg-green-50');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% endblock %}
